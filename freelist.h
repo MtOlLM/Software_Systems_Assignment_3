@@ -3,14 +3,16 @@
 
 #include <stddef.h>
 
-//1 turns on the expensive checks: poisoning freed memory to catch use-after-free
+//1 turns on the expensive checks: 
+// 1. poison freed memory to catch use-after-free
+// 2. walk through the whole arena to catch double free after a merge and free a pointer not a header
 //0 keeps only the cheap header state checks
 #ifndef MEM_DEBUG
 #define MEM_DEBUG 1
 #endif
 
 //value written into every byte of a free memory, a changed byte means use-after-free
-#define FREE_POISON 0xFE
+#define FREE_POISON 0x67
 
 //states stored in the header so sfree can tell an allocated block from a freed one
 #define BLOCK_ALLOC 0x0A110C00

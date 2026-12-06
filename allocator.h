@@ -26,6 +26,14 @@
 #define ZONES 1
 #endif
 
+//kinds of misuse the allocator detects
+enum MemError{
+    ERR_DOUBLE_FREE,
+    ERR_INVALID_FREE,    //free an unallocated block
+    ERR_USE_AFTER_FREE,
+    ERR_NUM
+};
+
 #define ZONE_NUM 3
 enum Zone{
     TINY,
@@ -49,5 +57,15 @@ void allocator_stats(size_t* N, size_t* F, size_t* L);
 void allocator_zone_stats(int zone, size_t* N, size_t* F, size_t* L);
 //return -1 for oversized payload
 size_t allocator_req_mem(size_t payload_size);
+
+//misuse detection
+//returns how many block is still allocated, pass the number of bytes still in used to bytes
+size_t allocator_check_leaks(size_t *bytes);
+//scan every free block, returns how many blocks were unpoisoned
+//each unpoisoned free block is poisoned again
+size_t allocator_check_uaf();
+//number of errors of one kind so far
+size_t allocator_error_count(int err);
+void allocator_reset_errors();
 
 #endif
