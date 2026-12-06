@@ -6,6 +6,7 @@ void freelist_init(common_header_t **head, void *mem, size_t mem_size)
 {
     *head = (common_header_t *)mem;
     (*head)->size = (int)(mem_size - sizeof(common_header_t));
+    (*head)->is_free = true;
     (*head)->next = NULL;
 }
 
@@ -24,6 +25,7 @@ common_header_t *freelist_allocate_first(common_header_t **head, size_t size)
                 common_header_t *remainder;
                 remainder = (common_header_t *)((char *)current + sizeof(common_header_t) + size);
                 remainder->size = size_remained;
+                remainder->is_free = true;
                 remainder->next = current->next;
 
                 if (previous == NULL) {
@@ -34,6 +36,7 @@ common_header_t *freelist_allocate_first(common_header_t **head, size_t size)
                 }
 
                 current->size = (int)size;
+                current->is_free = false;
                 current->next = NULL;
                 return current;
             }
@@ -44,6 +47,7 @@ common_header_t *freelist_allocate_first(common_header_t **head, size_t size)
             } else {
                 previous->next = current->next;
             }
+            current->is_free = false;
             current->next = NULL;
             //returns the pointer to the header
             return current;
@@ -92,6 +96,7 @@ common_header_t *freelist_allocate_best(common_header_t **head, size_t size)
         common_header_t *remainder;
         remainder = (common_header_t *)((char *)min_current + sizeof(common_header_t) + size);
         remainder->size = size_remained;
+        remainder->is_free = true;
         remainder->next = min_current->next;
 
         if (min_previous == NULL) {
@@ -102,6 +107,7 @@ common_header_t *freelist_allocate_best(common_header_t **head, size_t size)
         }
 
         min_current->size = (int)size;
+        min_current->is_free = false;
         min_current->next = NULL;
         return min_current;
     }
@@ -112,6 +118,7 @@ common_header_t *freelist_allocate_best(common_header_t **head, size_t size)
     } else {
         min_previous->next = min_current->next;
     }
+    min_current->is_free = false;
     min_current->next = NULL;
     //returns the pointer to the header
     return min_current;
@@ -130,8 +137,15 @@ void freelist_check_and_merge(common_header_t *block)
     length = block->size + (int)sizeof(common_header_t);
     
     if (gap == length){
-        block->size = block->size + (int)sizeof(common_header_t) + block->next->size;
-        block->next = block->next->next;
+        common_header_t *absorbed = block->next;
+        block->size = block->size + (int)sizeof(common_header_t) + absorbed->size;
+        block->next = absorbed->next;
+#if MEM_DEBUG
+        //the absorbed header is now part of a free payload, so it has to carry the poison too
+        for(int i = 0; i < (int)sizeof(common_header_t) ; i++){
+            *((char*)absorbed+i) = FREE_POISON;
+        }
+#endif
     }
 }
 
@@ -139,6 +153,8 @@ void freelist_insert_and_merge(common_header_t **head, common_header_t *block)
 {
     common_header_t *current = *head;
     common_header_t *previous = NULL;
+
+    block->is_free = true;
 
     //if the memory is full already
     if(*head == NULL) {
@@ -173,6 +189,7 @@ void freelist_insert_and_merge(common_header_t **head, common_header_t *block)
 
 void freelist_insert(common_header_t **head, common_header_t *block)
 {
+    block->is_free = true;
     block->next = *head;
     *head = block;
 }

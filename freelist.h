@@ -2,10 +2,21 @@
 #define FREELIST_H
 
 #include <stddef.h>
+#include <stdbool.h>
+
+//1 turns on the expensive checks: poisoning freed memory to catch use-after-free
+//0 keeps only the cheap header is_free checks
+#ifndef MEM_DEBUG
+#define MEM_DEBUG 1
+#endif
+
+//value written into every byte of a free memory, a changed byte means use-after-free
+#define FREE_POISON 0xFE
 
 typedef struct __common_header_t common_header_t;
 
 struct __common_header_t {
+    bool is_free;
     int size;                     // size of the memory block
     common_header_t *next;   // pointer to the next node of the freelist 
 };
