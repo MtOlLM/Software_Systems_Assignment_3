@@ -1,5 +1,6 @@
 #include "allocator.h"
 #include "freelist.h"
+#include <stdio.h>
 
 //each zone has its own arena and its own freelist
 //these can only be accessed in this file

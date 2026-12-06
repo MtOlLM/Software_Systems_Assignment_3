@@ -46,6 +46,7 @@ int main(void) {
     double mem_ut_fail = 0.0;                    // fraction of memory utilized at first failure [0,1] 
     double bytes_to_fail_turnover = 0.0;         // how many MEM_SIZEs worths of data we served before the first failure?
     int failure_seen = 0;
+    double zone_frag_max[ZONE_NUM] = {0.0, 0.0, 0.0};   // running max of (1 - L/F) per zone
 
     
     size_t fail_nodes = 0, fail_F = 0, fail_L = 0;
@@ -93,14 +94,20 @@ int main(void) {
         }
 
         // Update running maxes: external fragmentation and free-list length
+        // fetch data for each zone as well
         size_t nodes = 0, F = 0, L = 0;
         allocator_stats(&nodes, &F, &L);
        
-
         if (nodes > freelist_len_max) freelist_len_max = nodes;
 
         double ext_frag = (F > 0) ? (1.0 - (double)L / (double)F) : 0.0;
         if (ext_frag > ext_frag_max) ext_frag_max = ext_frag;
+
+        for (int z = 0; z < ZONE_NUM; z++) {
+            allocator_zone_stats(z, &nodes, &F, &L);
+            double zone_frag = (F > 0) ? (1.0 - (double)L / (double)F) : 0.0;
+            if (zone_frag > zone_frag_max[z]) zone_frag_max[z] = zone_frag;
+        }
     }
 
     // Final stats (end-of-run)
@@ -152,6 +159,16 @@ int main(void) {
     printf("\nExternal Fragmentation (1 - L/F): \n");
     printf("\tFinal: %.4f\n", final_ext_frag);
     printf("\tMaximum: %.4f\n", ext_frag_max);
+
+    // External fragmentation per zone
+    const char *zone_names[ZONE_NUM] = {"TINY", "SMALL", "MEDIUM"};
+    for (int i = 0; i < ZONE_NUM; i++) {
+        size_t Ni = 0, Fi = 0, Li = 0;
+        allocator_zone_stats(i, &Ni, &Fi, &Li);
+        double zone_final = (Fi > 0) ? (1.0 - (double)Li / (double)Fi) : 0.0;
+        printf("\t%-6s Final: %.4f  Maximum: %.4f  (free blocks: %zu, free: %.2f KB)\n",
+               zone_names[i], zone_final, zone_frag_max[i], Ni, Fi / 1024.0);
+    }
 
     printf("\n");
 
