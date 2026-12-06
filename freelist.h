@@ -2,10 +2,9 @@
 #define FREELIST_H
 
 #include <stddef.h>
-#include <stdbool.h>
 
 //1 turns on the expensive checks: poisoning freed memory to catch use-after-free
-//0 keeps only the cheap header is_free checks
+//0 keeps only the cheap header state checks
 #ifndef MEM_DEBUG
 #define MEM_DEBUG 1
 #endif
@@ -13,11 +12,15 @@
 //value written into every byte of a free memory, a changed byte means use-after-free
 #define FREE_POISON 0xFE
 
+//states stored in the header so sfree can tell an allocated block from a freed one
+#define BLOCK_ALLOC 0x0A110C00
+#define BLOCK_FREE  0x0F4EED00 //I've tried my best
+
 typedef struct __common_header_t common_header_t;
 
 struct __common_header_t {
-    bool is_free;
     int size;                     // size of the memory block
+    int state;                    // BLOCK_ALLOC or BLOCK_FREE
     common_header_t *next;   // pointer to the next node of the freelist 
 };
 
