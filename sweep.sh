@@ -1,3 +1,4 @@
+#!/bin/bash
 rm -rf logs
 mkdir -p logs
 
@@ -9,7 +10,7 @@ for live in {560..610}; do
             fails=$((fails + 1))
         fi
     done
-    echo "LIVE=$live  failed $fails / 500" >> logs/first_fit.txt
+    echo "LIVE=$live  failed $fails / 100" >> logs/first_fit.txt
 done
 
 rm -f stress_test
@@ -22,7 +23,7 @@ for live in {560..610}; do
             fails=$((fails + 1))
         fi
     done
-    echo "LIVE=$live  failed $fails / 500" >> logs/best_fit.txt
+    echo "LIVE=$live  failed $fails / 100" >> logs/best_fit.txt
 done
 
 rm -f stress_test

@@ -1,3 +1,4 @@
+#!/bin/bash
 pass=0
 fail=0
 
@@ -18,7 +19,7 @@ for fit in 1 0; do
         pass=$((pass + 1))
     else
         echo "FAIL  $flags"
-        cat test_out.txt test_err.txt
+        cat test_out.txt
         fail=$((fail + 1))
     fi
 done
