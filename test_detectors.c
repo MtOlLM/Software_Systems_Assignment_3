@@ -16,23 +16,25 @@ Cases expecting 0 are the ones that must NOT be flagged.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "allocator.h"  // smalloc, sfree, allocator_check_leaks, allocator_check_uaf, allocator_error_count
-#include "freelist.h"   // MEM_DEBUG
+#include "allocator.h" // smalloc, sfree, allocator_check_leaks, allocator_check_uaf, allocator_error_count
+#include "freelist.h"  // MEM_DEBUG
 
 // Random workload parameters
-#define N_REQUESTS   20000       // total number of allocation requests
-#define MAX_REQ_SIZE 16 * 1024   // cap on a single request size (bytes)
-#define LIVE         200         // number of concurrently live allocations
-#define D_FREQ       64          // every D_FREQ requests, free a random live block
+#define N_REQUESTS 20000       // total number of allocation requests
+#define MAX_REQ_SIZE 16 * 1024 // cap on a single request size (bytes)
+#define LIVE 200               // number of concurrently live allocations
+#define D_FREQ 64              // every D_FREQ requests, free a random live block
 
 static int checks = 0;
 static int failures = 0;
 
 static inline size_t rand_size() { return (size_t)(rand() % MAX_REQ_SIZE) + 1; }
 
-static void set_mem(void *p, int val, size_t size){
-    for (size_t i = 0; i < size ; i++){
-        *((char*)p+i) = val;
+static void set_mem(void *p, int val, size_t size)
+{
+    for (size_t i = 0; i < size; i++)
+    {
+        *((char *)p + i) = val;
     }
 }
 
@@ -47,7 +49,8 @@ static size_t total_errors()
 static void expect(const char *what, size_t got, size_t want)
 {
     checks++;
-    if (got != want) failures++;
+    if (got != want)
+        failures++;
     printf("\t%s %zu (expected %zu) %s\n", what, got, want, got == want ? "ok" : "FAILED");
 }
 
@@ -63,9 +66,9 @@ int main(void)
     // Memory leaks
     printf("\nMemory Leaks: \n");
 
-    a = smalloc(100);    // TINY
-    b = smalloc(2000);   // SMALL
-    c = smalloc(20000);  // MEDIUM
+    a = smalloc(100);   // TINY
+    b = smalloc(2000);  // SMALL
+    c = smalloc(20000); // MEDIUM
     sfree(b);
 
     expect("Leaked blocks after freeing 1 of 3", allocator_check_leaks(&bytes), 2);
@@ -81,7 +84,7 @@ int main(void)
     printf("\nDouble Frees: \n");
     allocator_reset_errors();
 
-    keep = smalloc(64);     // live neighbours so p does not merge with anything
+    keep = smalloc(64); // live neighbours so p does not merge with anything
     p = smalloc(64);
     guard = smalloc(64);
     sfree(p);
@@ -121,8 +124,8 @@ int main(void)
     p = smalloc(256);
     // with MEM_DEBUG=0 sfree only reads the state in front of the pointer
     set_mem(p, 0, 256);
-    sfree(&stack);           // not in any arena
-    sfree((char *)p + 16);      // inside a live block
+    sfree(&stack);         // not in any arena
+    sfree((char *)p + 16); // inside a live block
     expect("Stack pointer and pointer into a live block", allocator_error_count(ERR_INVALID_FREE), 2);
 
     allocator_reset_errors();
@@ -132,14 +135,15 @@ int main(void)
     // Use after free
     printf("\nUse After Free: \n");
 
-    if (MEM_DEBUG) {
+    if (MEM_DEBUG)
+    {
         allocator_reset_errors();
 
         keep = smalloc(64);
         p = smalloc(64);
         guard = smalloc(64);
         sfree(p);
-        ((char *)p)[10] = 'x';     // write after free
+        ((char *)p)[10] = 'x'; // write after free
         expect("Write into a freed block, found by the scan", allocator_check_uaf(), 1);
         expect("Same write reported a second time", allocator_check_uaf(), 0);
         sfree(keep);
@@ -147,9 +151,9 @@ int main(void)
 
         p = smalloc(300);
         sfree(p);
-        ((char *)p)[299] = 'x';    // last byte of the freed block
+        ((char *)p)[299] = 'x'; // last byte of the freed block
         allocator_reset_errors();
-        q = smalloc(300);          // smalloc checks the block before handing it out
+        q = smalloc(300); // smalloc checks the block before handing it out
         expect("Write into a freed block, found when reused",
                allocator_error_count(ERR_USE_AFTER_FREE) + allocator_check_uaf(), 1);
         sfree(q);
@@ -170,14 +174,18 @@ int main(void)
         sfree(c);
 
         void *small[8];
-        for (int i = 0; i < 8; i++) small[i] = smalloc(100);
-        for (int i = 0; i < 8; i++) sfree(small[i]);
+        for (int i = 0; i < 8; i++)
+            small[i] = smalloc(100);
+        for (int i = 0; i < 8; i++)
+            sfree(small[i]);
         p = smalloc(8 * (100 + sizeof(common_header_t)));
         set_mem(p, 'p', 8 * (100 + sizeof(common_header_t)));
         sfree(p);
 
         expect("Errors from legal writes", total_errors() + allocator_check_uaf(), 0);
-    } else {
+    }
+    else
+    {
         printf("\tskipped (MEM_DEBUG is 0)\n");
     }
 
@@ -186,29 +194,39 @@ int main(void)
     allocator_reset_errors();
 
     void *pool[LIVE];
-    for (size_t k = 0; k < LIVE; ++k) pool[k] = NULL;
+    for (size_t k = 0; k < LIVE; ++k)
+        pool[k] = NULL;
     size_t idx = 0;
 
-    for (size_t i = 0; i < N_REQUESTS; ++i) {
+    for (size_t i = 0; i < N_REQUESTS; ++i)
+    {
         size_t sz = rand_size();
         p = smalloc(sz);
 
-        if (p) {
-            set_mem(p, (int)(i & 0xFF), sz);    // use every byte of the block
-            if (pool[idx]) sfree(pool[idx]);   // drop the old one in this slot
+        if (p)
+        {
+            set_mem(p, (int)(i & 0xFF), sz); // use every byte of the block
+            if (pool[idx])
+                sfree(pool[idx]); // drop the old one in this slot
             pool[idx] = p;
             idx = (idx + 1) % LIVE;
         }
 
         // Every D_FREQ requests, free a random live slot to create holes
-        if ((i + 1) % D_FREQ == 0) {
+        if ((i + 1) % D_FREQ == 0)
+        {
             size_t k = (size_t)(rand() % LIVE);
-            if (pool[k]) { sfree(pool[k]); pool[k] = NULL; }
+            if (pool[k])
+            {
+                sfree(pool[k]);
+                pool[k] = NULL;
+            }
         }
     }
 
     expect("Use after free in freed blocks", allocator_check_uaf(), 0);
-    for (size_t k = 0; k < LIVE; ++k) sfree(pool[k]);
+    for (size_t k = 0; k < LIVE; ++k)
+        sfree(pool[k]);
     expect("Errors during the workload", total_errors(), 0);
     expect("Leaked blocks after freeing everything", allocator_check_leaks(NULL), 0);
 

@@ -62,13 +62,11 @@ int main(void)
         }
     }
 
-   
-    printf("\nFree list: "); 
+    printf("\nFree list: ");
 
     allocator_list_dump(); // should print free list as: [size] -> [size] -> ...  (uses appropriate freelist function)
 
     rem_free_mem = allocator_free_mem_size(); // should return total free memory (uses appropriate freelist function)
-    
 
     // Finally, print the report
 
@@ -87,8 +85,8 @@ int main(void)
 
     if (no_failure == 0)
     {
-        // allocator_req_mem (below) returns: failed_allocation_size + size of the header (uses appropriate freelist function) 
-        //as this is the total memory needed to be allocated
+        // allocator_req_mem (below) returns: failed_allocation_size + size of the header (uses appropriate freelist function)
+        // as this is the total memory needed to be allocated
         printf("\nAllocation Required at Failure: %zu bytes\n\n", allocator_req_mem(failed_allocation_size));
     }
 
