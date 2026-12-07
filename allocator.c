@@ -229,7 +229,8 @@ void allocator_list_dump()
 {
     for (int i = 0; i < ZONE_NUM; i++) {
         if (arena[i] != NULL){
-            printf("%s: ", zone_name[i]);
+            //the single heap prints the plain list
+            if (ZONES) printf("%s: ", zone_name[i]);
             freelist_dump(&zone_head[i]);
         }
     }
