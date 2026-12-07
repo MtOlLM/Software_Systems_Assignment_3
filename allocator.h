@@ -4,7 +4,10 @@
 #include <sys/mman.h> 
 
 //memory sizes
-#define MEM_SIZE    10*1024*1024 //10MB of memory
+#ifndef MEM_SIZE
+#define MEM_SIZE    10*1024*1024
+#endif
+
 #define TINY_SIZE   1*1024*1024
 #define SMALL_SIZE  3*1024*1024
 #define MEDIUM_SIZE 6*1024*1024
