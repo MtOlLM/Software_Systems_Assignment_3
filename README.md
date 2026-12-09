@@ -1,6 +1,7 @@
 # Assignment 3: Dynamic Memory Management
 
-### Martin Oliver Li Ma, CID:02654816
+### Martin Oliver Li Ma, CID: 02654816
+### Rupert Lam, CID : 02675126
 ---
 
 Every part of the assignment is implemented. I further implement detectors for memory leaks, double frees and use-after-free. Each version can be selected at compile time using compile-time macros, the idea comes from the include guard and I did some research to figure out how to use it:
@@ -115,3 +116,9 @@ The detectors do not change any allocation decision: the stress test output is i
 
 The cheap checks are effectively free. Almost all of the cost of full mode comes from writing and checking the poison,
 so `MEM_DEBUG=0` is used for the performance measurements and `MEM_DEBUG=1` for debugging.
+
+### Individual Contribution
+
+Both of us completed the assignment independently and we compared our code at the end to choose the one with better performance.
+
+Martin implemented the detectors and the compile-time macros as extensions.
